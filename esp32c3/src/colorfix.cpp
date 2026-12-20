@@ -1,0 +1,69 @@
+#include "colorfix.h"
+#include <Preferences.h>
+
+// Annahme bis zum Test: flache Strips (Top-Bar, Scoops) sind GRB wie die
+// meisten WS2812B-Strips, alles andere RGB wie im alten Code.
+// Über Weboberfläche oder Reg 0x08 änderbar, wird im Flash gespeichert.
+static const uint8_t DEFAULT_ORDER[SEG_COUNT] = {
+    CO_RGB,  // SPK_R
+    CO_RGB,  // SPK_L
+    CO_GRB,  // TOP
+    CO_RGB,  // CREA
+    CO_RGB,  // GI_UP
+    CO_GRB,  // SCOOP_UP
+    CO_RGB,  // GI_L
+    CO_GRB,  // SCOOP_LO
+    CO_RGB,  // GI_LO1
+    CO_RGB,  // SLING_L
+    CO_RGB,  // GI_LO2
+    CO_RGB,  // SLING_R
+    CO_RGB,  // GI_R
+};
+
+// Farbkorrektur: Lichterkette wie bisher TypicalPixelString, Strips TypicalLEDStrip
+static bool isStrip(uint8_t seg) { return seg == SEG_TOP || seg == SEG_SCOOP_UP || seg == SEG_SCOOP_LO; }
+
+// für jede Reihenfolge: welcher logische Kanal (0=R,1=G,2=B) an Position 0..2 gesendet wird
+static const uint8_t MAP[CO_COUNT][3] = {
+    {0, 1, 2},  // RGB
+    {0, 2, 1},  // RBG
+    {1, 0, 2},  // GRB
+    {1, 2, 0},  // GBR
+    {2, 0, 1},  // BRG
+    {2, 1, 0},  // BGR
+};
+static const char* NAMES[CO_COUNT] = {"RGB", "RBG", "GRB", "GBR", "BRG", "BGR"};
+
+static uint8_t order[SEG_COUNT];
+static Preferences prefs;
+
+void colorfixBegin() {
+  prefs.begin("msf", false);
+  size_t n = prefs.getBytes("order", order, sizeof(order));
+  if (n != sizeof(order)) memcpy(order, DEFAULT_ORDER, sizeof(order));
+  for (auto& o : order)
+    if (o >= CO_COUNT) o = CO_RGB;
+}
+
+uint8_t colorOrder(uint8_t seg) { return seg < SEG_COUNT ? order[seg] : CO_RGB; }
+
+bool setColorOrder(uint8_t seg, uint8_t o) {
+  if (seg >= SEG_COUNT || o >= CO_COUNT) return false;
+  if (order[seg] == o) return true;
+  order[seg] = o;
+  prefs.putBytes("order", order, sizeof(order));
+  return true;
+}
+
+const char* colorOrderName(uint8_t o) { return o < CO_COUNT ? NAMES[o] : "?"; }
+
+void colorfixApply(const CRGB* in, CRGB* out) {
+  const CRGB corrString(TypicalPixelString), corrStrip(TypicalLEDStrip);
+  for (int i = 0; i < NUM_LEDS; i++) {
+    uint8_t s = ledSeg[i];
+    const CRGB& k = isStrip(s) ? corrStrip : corrString;
+    uint8_t c[3] = {scale8_video(in[i].r, k.r), scale8_video(in[i].g, k.g), scale8_video(in[i].b, k.b)};
+    const uint8_t* m = MAP[order[s]];
+    out[i] = CRGB(c[m[0]], c[m[1]], c[m[2]]);
+  }
+}

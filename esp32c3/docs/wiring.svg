@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="960" height="700" fill="#ffffff"/>
+  <style>
+    .box{fill:#f4f6f8;stroke:#334;stroke-width:1.5}
+    .title{font-weight:bold;font-size:14px}
+    .small{font-size:11px;fill:#555}
+    .pin{font-family:Menlo,monospace;font-size:12px}
+    .w5v{stroke:#d22;stroke-width:2.5;fill:none}
+    .wgnd{stroke:#222;stroke-width:2.5;fill:none}
+    .wsda{stroke:#1a7;stroke-width:2.5;fill:none}
+    .wscl{stroke:#c80;stroke-width:2.5;fill:none}
+    .wdat{stroke:#36c;stroke-width:2.5;fill:none}
+    .dot{fill:#222}
+  </style>
+
+  <text x="20" y="28" class="title" font-size="17">Verdrahtung ESP32-C3 SuperMini – LED-Kette (116 × WS2811/WS2812)</text>
+
+  <!-- TILT!Audio I2C header -->
+  <rect x="20" y="60" width="190" height="190" rx="6" class="box"/>
+  <text x="32" y="82" class="title">TILT!Audio 3.10</text>
+  <text x="32" y="98" class="small">Header „I2C_3V3“ (1×5)</text>
+  <text x="40" y="128" class="pin">1  SDA</text>
+  <text x="40" y="158" class="pin">2  SCL</text>
+  <text x="40" y="188" class="pin" fill="#999">3  +3V3  (frei)</text>
+  <text x="40" y="218" class="pin">4  GND</text>
+  <text x="40" y="243" class="pin">5  +5V</text>
+
+  <!-- ESP32-C3 -->
+  <rect x="330" y="60" width="190" height="210" rx="6" class="box"/>
+  <text x="342" y="82" class="title">ESP32-C3 SuperMini</text>
+  <text x="342" y="98" class="small">USB-C zum Flashen</text>
+  <text x="342" y="128" class="pin">GPIO6  SDA</text>
+  <text x="342" y="158" class="pin">GPIO7  SCL</text>
+  <text x="342" y="218" class="pin">GND</text>
+  <text x="342" y="243" class="pin">5V</text>
+  <text x="430" y="188" class="pin">GPIO10</text>
+  <text x="342" y="262" class="small">GPIO2/8/9 nicht benutzen</text>
+
+  <!-- wires header -> C3 -->
+  <path d="M210 124 H330" class="wsda"/>
+  <path d="M210 154 H330" class="wscl"/>
+  <path d="M210 214 H330" class="wgnd"/>
+  <path d="M210 239 H330" class="w5v"/>
+  <text x="225" y="118" class="small">SDA</text>
+  <text x="20" y="268" class="small">3,3-V-Bus, Pull-ups sitzen auf dem Pi</text>
+  <text x="225" y="148" class="small">SCL</text>
+
+  <!-- 74AHCT125 -->
+  <rect x="600" y="60" width="170" height="210" rx="6" class="box"/>
+  <text x="612" y="82" class="title">74AHCT125</text>
+  <text x="612" y="98" class="small">Pegelwandler 3,3 V → 5 V</text>
+  <text x="612" y="128" class="pin">14 VCC</text>
+  <text x="612" y="158" class="pin">1  1OE</text>
+  <text x="612" y="188" class="pin">2  1A</text>
+  <text x="700" y="188" class="pin">3  1Y</text>
+  <text x="612" y="218" class="pin">7  GND</text>
+  <text x="612" y="245" class="small">unbenutzte A-Eingänge (5, 9, 12)</text>
+  <text x="612" y="259" class="small">an GND, OE (4, 10, 13) an VCC</text>
+
+  <!-- data from C3 to 1A -->
+  <path d="M520 184 H600" class="wdat"/>
+  <!-- 1OE to GND -->
+  <path d="M600 154 H580 V214" class="wgnd"/>
+  <!-- GND rail C3 -> chip -->
+  <path d="M520 214 H600" class="wgnd"/>
+  <circle cx="580" cy="214" r="3.5" class="dot"/>
+  <!-- 5V rail C3 -> chip VCC -->
+  <path d="M520 239 H560 V124 H600" class="w5v"/>
+  <!-- 100nF -->
+  <text x="600" y="290" class="small">100 nF zwischen VCC und GND, direkt am Chip</text>
+
+  <!-- resistor and output -->
+  <path d="M770 184 H800" class="wdat"/>
+  <rect x="800" y="176" width="50" height="16" fill="#fff" stroke="#36c" stroke-width="2"/>
+  <text x="808" y="172" class="small">330 Ω</text>
+  <path d="M850 184 H900" class="wdat"/>
+
+  <!-- LED PSU -->
+  <rect x="20" y="330" width="230" height="110" rx="6" class="box"/>
+  <text x="32" y="352" class="title">LED-Netzteil 5 V</text>
+  <text x="32" y="370" class="small">eigenes Netzteil, ca. 60 mA je LED bei Weiß:</text>
+  <text x="32" y="384" class="small">116 LEDs → bis 7 A, mit Helligkeit 255</text>
+  <text x="40" y="410" class="pin">+5V</text>
+  <text x="40" y="430" class="pin">GND</text>
+
+  <!-- chain input -->
+  <rect x="700" y="330" width="240" height="70" rx="6" class="box"/>
+  <text x="712" y="352" class="pin">DIN</text>
+  <text x="780" y="352" class="pin">+5V</text>
+  <text x="850" y="352" class="pin">GND</text>
+  <text x="712" y="372" class="title">LED-Kette, Eingang</text>
+  <text x="712" y="390" class="small">1000 µF zwischen +5V und GND</text>
+  <path d="M900 184 V310 H725 V330" class="wdat"/>
+
+  <path d="M250 406 H795 V400" class="w5v"/>
+  <path d="M250 426 H865 V400" class="wgnd"/>
+  <!-- common ground to controller -->
+  <path d="M300 426 V290 H560 V214" class="wgnd"/>
+  <circle cx="300" cy="426" r="3.5" class="dot"/>
+  <circle cx="560" cy="214" r="3.5" class="dot"/>
+  <text x="308" y="320" class="small">gemeinsame Masse: Netzteil, Kette, C3 und TILT!Audio</text>
+
+  <!-- chain order -->
+  <text x="20" y="490" class="title" font-size="15">Reihenfolge in der Kette</text>
+  <g font-size="12">
+    <rect x="20" y="505" width="120" height="48" rx="6" fill="#e8f0ff" stroke="#36c"/>
+    <text x="30" y="525">Ring rechts</text><text x="30" y="543" class="small">0–23 (Backbox)</text>
+    <rect x="160" y="505" width="120" height="48" rx="6" fill="#e8f0ff" stroke="#36c"/>
+    <text x="170" y="525">Ring links</text><text x="170" y="543" class="small">24–47 (Backbox)</text>
+    <rect x="300" y="505" width="120" height="48" rx="6" fill="#e8f0ff" stroke="#36c"/>
+    <text x="310" y="525">Top-Bar</text><text x="310" y="543" class="small">48–77, links→rechts</text>
+    <rect x="440" y="505" width="100" height="48" rx="6" fill="#e8ffe8" stroke="#3a3"/>
+    <text x="450" y="525">Figur</text><text x="450" y="543" class="small">78–79</text>
+    <rect x="560" y="505" width="380" height="48" rx="6" fill="#fff4e0" stroke="#c80"/>
+    <text x="570" y="525">Spielfeld-GI 80–115, läuft als U:</text>
+    <text x="570" y="543" class="small">eine Seite hinunter, über Schleudern und unten, andere Seite hinauf</text>
+    <path d="M140 529 H160 M280 529 H300 M420 529 H440 M540 529 H560" stroke="#334" stroke-width="2"/>
+  </g>
+  <!-- U sketch -->
+  <g transform="translate(560,570)">
+    <path d="M30 10 V95 Q30 115 50 115 H150 Q170 115 170 95 V10" fill="none" stroke="#c80" stroke-width="3"/>
+    <text x="10" y="8" class="small">80</text>
+    <text x="172" y="8" class="small">115</text>
+    <text x="36" y="60" class="small">GI oben, Scoops, GI links</text>
+    <text x="62" y="108" class="small">Schleudern</text>
+    <text x="185" y="60" class="small">GI rechts (hinauf)</text>
+  </g>
+  <text x="20" y="600" class="small">Kabel vom Pegelwandler zur ersten LED möglichst kurz halten.</text>
+  <text x="20" y="616" class="small">Lange Ketten zusätzlich in der Mitte oder am Ende mit +5V/GND einspeisen.</text>
+</svg>
