@@ -26,6 +26,17 @@ table{border-collapse:collapse;margin-top:6px;font-size:.85em}td,th{padding:2px 
 <label>Takt BPM <input id="bpm" type="number" min="0" max="255" value="0" style="width:4em" onchange="cmd(7,this.value)"></label>
 <button onclick="cmd(4,0)">alle HOLD aus</button>
 <h2>Segmente (Reg 0x06) &ndash; Klick = weiß, nochmal = aus</h2><div id="segs"></div>
+<h2>Shaker</h2>
+<div class="note">Stärke so einstellen, dass der Motor gerade gut dreht. Der Anlaufstoß hilft beim Losdrehen (0 = aus). Einstellungen werden gespeichert.</div>
+<label>Stärke <input id="shs" type="range" min="0" max="255" onchange="cmd(12,this.value);document.getElementById('shsv').textContent=this.value"> <span id="shsv"></span></label>
+<label>Anlaufstoß ms <input id="shk" type="number" min="0" max="2550" step="10" style="width:5em"></label>
+<label>Anlaufstärke <input id="shks" type="number" min="0" max="255" style="width:4em"></label>
+<button onclick="cmd(13,Math.round(document.getElementById('shk').value/10),document.getElementById('shks').value)">Anlauf speichern</button><br>
+<button onclick="cmd(10,5)">0,5 s</button><button onclick="cmd(10,10)">1 s</button>
+<button onclick="cmd(11,1)">1 TAP</button><button onclick="cmd(11,2)">2 SHORT</button><button onclick="cmd(11,3)">3 DOUBLE</button>
+<button onclick="cmd(11,4)">4 LONG</button><button onclick="cmd(11,5)">5 RUMBLE</button><button onclick="cmd(11,6)">6 HEARTBEAT</button>
+<button onclick="cmd(11,7)">7 QUAKE</button><button onclick="cmd(10,0)">Stopp</button>
+<span id="shst" class="note"></span>
 <h2>Farbreihenfolge einrichten (wird gespeichert)</h2>
 <div class="note">Lichterkette und flache Strips haben unterschiedliche Farbreihenfolgen.
 1. &bdquo;Alles Rot&ldquo; drücken und pro Segment eintragen, welche Farbe du wirklich siehst.
@@ -89,6 +100,11 @@ async function poll(){
    `WLAN: ${s.ssid} ${s.ip} RSSI ${s.rssi}  freier Speicher ${s.heap}`;
   document.getElementById('br').value=s.brightness;
   orders=s.orders;
+  const sh=s.shaker,act=document.activeElement;
+  if(act.id!='shs'){document.getElementById('shs').value=sh.strength;document.getElementById('shsv').textContent=sh.strength}
+  if(act.id!='shk')document.getElementById('shk').value=sh.kickMs;
+  if(act.id!='shks')document.getElementById('shks').value=sh.kickStrength;
+  document.getElementById('shst').textContent=sh.on?'läuft, PWM '+sh.duty:'aus';
   s.orders.forEach((o,i)=>{const e=document.getElementById('ord'+i);if(document.activeElement!==e)e.value=o});
   [1,2].forEach(k=>document.getElementById('tc'+k).classList.toggle('on',s.testColor==k));
   meta.scenes.forEach((n,i)=>document.getElementById('sc'+i).classList.toggle('on',i==s.scene));

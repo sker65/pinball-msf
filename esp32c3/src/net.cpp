@@ -8,6 +8,7 @@
 #include "effects.h"
 #include "i2c_link.h"
 #include "scenes.h"
+#include "shaker.h"
 #include "web_ui.h"
 
 #if __has_include("secrets.h")
@@ -29,6 +30,7 @@ static void startServices() {
   ArduinoOTA.setHostname(HOSTNAME);
   ArduinoOTA.setPassword(OTA_PASSWORD);
   ArduinoOTA.onStart([]() {
+    shaker.stop();
     fill_solid(leds, NUM_LEDS, CRGB::Black);
     present();
   });
@@ -43,8 +45,9 @@ static void startServices() {
   MDNS.addService("http", "tcp", 80);
   server.begin();
   servicesUp = true;
-  Serial.printf("WLAN: %s  IP %s  http://%s.local\n", apMode ? "Access Point" : WiFi.SSID().c_str(),
-                (apMode ? WiFi.softAPIP() : WiFi.localIP()).toString().c_str(), HOSTNAME);
+  Serial.printf("WLAN: %s  IP %s  http://%s.local  RSSI %d dBm\n", apMode ? "Access Point" : WiFi.SSID().c_str(),
+                (apMode ? WiFi.softAPIP() : WiFi.localIP()).toString().c_str(), HOSTNAME,
+                apMode ? 0 : (int)WiFi.RSSI());
 }
 
 static void wifiOn(uint32_t now) {
@@ -56,6 +59,7 @@ static void wifiOn(uint32_t now) {
   WiFi.setHostname(HOSTNAME);
   WiFi.setSleep(false);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
+  WiFi.setTxPower(WIFI_TX_POWER);
   connectStart = now;
 }
 
@@ -143,6 +147,9 @@ static void handleState() {
   j += ",\"ip\":\"" + (apMode ? WiFi.softAPIP() : WiFi.localIP()).toString() + "\"";
   j += ",\"rssi\":" + String(apMode ? 0 : WiFi.RSSI());
   j += ",\"testColor\":" + String(show->testColor());
+  j += ",\"shaker\":{\"on\":" + String(shaker.running() ? "true" : "false") + ",\"duty\":" + String(shaker.duty()) +
+       ",\"strength\":" + String(shaker.strength()) + ",\"kickMs\":" + String(shaker.kickMs()) +
+       ",\"kickStrength\":" + String(shaker.kickStrength()) + "}";
   j += ",\"orders\":[";
   for (int s = 0; s < SEG_COUNT; s++) {
     if (s) j += ',';
@@ -218,6 +225,7 @@ void netLoop(uint32_t now) {
       WiFi.disconnect(true);
       WiFi.mode(WIFI_AP);
       WiFi.softAP(AP_SSID, AP_PASSWORD);
+      WiFi.setTxPower(WIFI_TX_POWER);
       apMode = true;
       startServices();
     }

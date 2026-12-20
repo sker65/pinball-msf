@@ -15,6 +15,12 @@
 #define PIN_STATUS_LED 8
 
 #define NUM_LEDS 116
+
+// Shaker: PWM an den Motortreiber (ein Pin, Drehrichtung egal).
+// 10 kOhm Pull-down am Pin, damit der Motor beim Booten/Flashen aus bleibt.
+#define PIN_SHAKER 5
+#define SHAKER_PWM_FREQ 20000   // 20 kHz, unhörbar; bei trägen Treibern ggf. 1000
+#define SHAKER_MAX_MS 5000      // längster einzelner Rüttler
 #define LED_TYPE WS2811
 // Farbreihenfolge ist pro Segment einstellbar, siehe colorfix.cpp
 
@@ -33,5 +39,8 @@
 #define WIFI_BOOT_MS (2UL * 60 * 1000)
 #define WIFI_OTA_MS (10UL * 60 * 1000)
 #define WIFI_CONNECT_TIMEOUT_MS 20000
+// Sendeleistung: Die C3-SuperMini-Boards haben eine schlecht abgestimmte Antenne,
+// bei voller Leistung (19.5 dBm) verlieren sie Pakete. 8.5 dBm laeuft stabil.
+#define WIFI_TX_POWER WIFI_POWER_8_5dBm
 
 #define HOSTNAME "msf-lights"

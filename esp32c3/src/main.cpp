@@ -5,6 +5,7 @@
 
 #include <Arduino.h>
 #include <FastLED.h>
+#include <WiFi.h>
 #include "colorfix.h"
 #include "commands.h"
 #include "config.h"
@@ -12,6 +13,7 @@
 #include "lightshow.h"
 #include "net.h"
 #include "scenes.h"
+#include "shaker.h"
 
 static CRGB leds[NUM_LEDS];  // gerechnet wird in RGB
 static CRGB wire[NUM_LEDS];  // Ausgabe: Kanäle pro Segment umsortiert
@@ -30,9 +32,9 @@ static void printHelp() {
 }
 
 static void printStatus() {
-  Serial.printf("Szene 0x%02X %s, Helligkeit %u, I2C %lu Nachrichten (%lu fehlerhaft), WLAN %s\n", show.scene(),
+  Serial.printf("Szene 0x%02X %s, Helligkeit %u, I2C %lu Nachrichten (%lu fehlerhaft), WLAN %s, RSSI %d dBm\n", show.scene(),
                 sceneName(show.scene()), show.brightness(), (unsigned long)i2cMessages(),
-                (unsigned long)i2cBadMessages(), netActive() ? "an" : "aus");
+                (unsigned long)i2cBadMessages(), netActive() ? "an" : "aus", (int)WiFi.RSSI());
 }
 
 static void serialLoop() {
@@ -58,6 +60,7 @@ static void serialLoop() {
 }
 
 void setup() {
+  shaker.begin();  // zuerst: Motor sicher aus
   Serial.begin(115200);
   pinMode(PIN_STATUS_LED, OUTPUT);
   digitalWrite(PIN_STATUS_LED, HIGH);
@@ -84,7 +87,8 @@ void loop() {
   Cmd c;
   while (cmdReceive(c)) {
     cmdLog(c, now);
-    show.apply(c, now);
+    if (Shaker::handles(c.reg)) shaker.apply(c, now);
+    else show.apply(c, now);
     digitalWrite(PIN_STATUS_LED, LOW);  // kurz aufblitzen bei jedem Befehl
     statusLedOff = now + 30;
     if (c.src != SRC_I2C) Serial.printf("cmd reg 0x%02X val 0x%04X\n", c.reg, c.val);
@@ -97,6 +101,7 @@ void loop() {
   int16_t ota = show.takeOtaRequest();
   if (ota >= 0) netRequestWindow(ota ? WIFI_OTA_MS : 0, now);
 
+  shaker.update(now);
   i2cSetStatus(show.statusWord());
 
   if (now - lastFrame >= FRAME_MS) {

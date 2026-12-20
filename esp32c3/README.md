@@ -25,6 +25,8 @@ Zum Ausprobieren ohne Flipper gibt es eine Weboberfläche und eine serielle Kons
 | 74AHCT125 2A, 3A, 4A (5, 9, 12) | GND | unbenutzte Eingänge |
 | 74AHCT125 2OE, 3OE, 4OE (4, 10, 13) | VCC | unbenutzte Ausgänge abgeschaltet |
 | LED-Netzteil 5 V | +5V/GND der Kette | 1000 µF am Eingang, Masse mit allem verbinden |
+| C3 GPIO5 | PWM-Eingang des Motortreibers (Shaker) | 10 kΩ nach GND, damit der Motor beim Booten aus bleibt |
+| C3 GND | GND des Motortreibers | Motor selbst an 12 V über den Treiber |
 
 Warum der Pegelwandler: Die LEDs erwarten bei 5 V Versorgung als High mindestens
 3,5 V, der C3 liefert 3,3 V. Es muss ein **AHCT** (oder HCT) sein; AHC/HC ohne „T“
@@ -51,6 +53,23 @@ Für Wellen und Wischer hat jede LED eine Position auf dem Spielfeld. Die Werte 
 [src/segments.cpp](src/segments.cpp) sind geschätzt. Mit der Szene `TEST` (`0x12`)
 leuchtet ein Segment nach dem anderen weiß, die erste LED jedes Segments rot. So lässt
 sich prüfen, ob Lage und Richtung stimmen.
+
+## Shaker
+
+Der Shaker (12-V-Motor mit Unwucht) hängt über einen PWM-Motortreiber an GPIO5.
+Ein Pin reicht, die Drehrichtung ist egal. Die meisten Treiber-Module nehmen
+3,3-V-PWM direkt; die PWM-Frequenz ist 20 kHz (`SHAKER_PWM_FREQ` in `config.h`),
+bei trägen Treibern (z. B. mit Optokoppler) auf 1000 Hz senken.
+
+In der Weboberfläche (Abschnitt „Shaker“):
+- **Stärke** so einstellen, dass der Motor gerade gut dreht (Standard 140 von 255).
+- **Anlaufstoß**: die ersten ms mit mehr Leistung, damit der Motor sicher
+  losdreht (Standard 80 ms mit 255; 0 = aus).
+- Testknöpfe für Dauer und die sieben Muster.
+
+Beides wird im Flash gespeichert. Ein einzelner Rüttler dauert höchstens 5 s;
+beim Booten und während eines OTA-Updates ist der Motor aus. Befehle und Muster
+stehen in [../docs/LIGHTSHOW.md](../docs/LIGHTSHOW.md) (Reg `0x0A`–`0x0D`, Abschnitt 3.3).
 
 ## Farbreihenfolge
 
@@ -127,6 +146,7 @@ Außerdem Helligkeit, Takt, Segmenttest und die letzten 32 Befehle mit Quelle
 | `scenes.cpp` | die 20 Szenen (Attract wechselt alle 20 s zwischen 5 Programmen) |
 | `effects.cpp` | die Effekte (`0x01`–`0x2B`, `0x30`–`0x34`) |
 | `segments.*` | Segmente und Position jeder LED |
+| `shaker.*` | Shaker: Muster, Stärke, Anlaufstoß, gespeichert im Flash |
 | `colorfix.*` | Farbreihenfolge und Farbkorrektur pro Segment, gespeichert im Flash |
 | `i2c_link.cpp` | I²C-Slave an `0x60` |
 | `commands.*` | Befehlswarteschlange und Log für alle Quellen |
@@ -145,3 +165,8 @@ verarbeitet. So ändert nie ein zweiter Task gleichzeitig die Lichtshow.
 - Die Positionen der LEDs auf dem Spielfeld und die Laufrichtung des linken Rings
   (`RING_L_REVERSE`) sind geschätzt.
 - Ob die Ausgabe bei aktivem WLAN flackert, ist noch nicht auf der Hardware getestet.
+- Die Antenne der C3-SuperMini-Boards ist schlecht abgestimmt: Bei voller Sendeleistung
+  gingen im Test die meisten Pakete verloren, der Webserver war nicht erreichbar. Die
+  Firmware sendet deshalb nur mit 8,5 dBm (`WIFI_TX_POWER` in `src/config.h`). Ist das
+  WLAN im Flipper zu schwach, die Stufe vorsichtig erhöhen (z. B. `WIFI_POWER_11dBm`);
+  `?` im seriellen Monitor zeigt die Signalstärke (RSSI).

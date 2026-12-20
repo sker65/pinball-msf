@@ -16,6 +16,11 @@ enum : uint8_t {
   BEAT = 0x07,
   COLORORDER = 0x08,  // sendI2CW(0x60, 0x08, seg + 256*reihenfolge)
   TESTCOLOR = 0x09,   // alles fest einfärben: 0 aus, 1 rot, 2 grün, 3 blau, 4 weiß
+  // Shaker
+  SHAKE = 0x0A,            // sendI2C: n x 100 ms rütteln (0 = aus); sendI2CW: + 256*stärke
+  SHAKE_PATTERN = 0x0B,    // sendI2C: Muster 1..7; sendI2CW: + 256*stärke
+  SHAKER_STRENGTH = 0x0C,  // Standardstärke 0..255, wird gespeichert
+  SHAKER_KICK = 0x0D,      // sendI2CW: anlauf_ms/10 + 256*anlaufstärke, wird gespeichert
   OTA = 0x0F,
 };
 }

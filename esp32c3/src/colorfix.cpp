@@ -39,7 +39,7 @@ static Preferences prefs;
 
 void colorfixBegin() {
   prefs.begin("msf", false);
-  size_t n = prefs.getBytes("order", order, sizeof(order));
+  size_t n = prefs.isKey("order") ? prefs.getBytes("order", order, sizeof(order)) : 0;
   if (n != sizeof(order)) memcpy(order, DEFAULT_ORDER, sizeof(order));
   for (auto& o : order)
     if (o >= CO_COUNT) o = CO_RGB;

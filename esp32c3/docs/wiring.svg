@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="700" viewBox="0 0 960 700" font-family="Helvetica, Arial, sans-serif" font-size="13">
-  <rect width="960" height="700" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="860" viewBox="0 0 960 860" font-family="Helvetica, Arial, sans-serif" font-size="13">
+  <rect width="960" height="860" fill="#ffffff"/>
   <style>
     .box{fill:#f4f6f8;stroke:#334;stroke-width:1.5}
     .title{font-weight:bold;font-size:14px}
@@ -127,4 +127,31 @@
   </g>
   <text x="20" y="600" class="small">Kabel vom Pegelwandler zur ersten LED möglichst kurz halten.</text>
   <text x="20" y="616" class="small">Lange Ketten zusätzlich in der Mitte oder am Ende mit +5V/GND einspeisen.</text>
+
+  <!-- Shaker -->
+  <line x1="20" y1="705" x2="940" y2="705" stroke="#ccc"/>
+  <text x="20" y="732" class="title" font-size="15">Shaker (12-V-Motor mit Unwucht)</text>
+  <rect x="20" y="750" width="170" height="80" rx="6" class="box"/>
+  <text x="32" y="772" class="title">ESP32-C3</text>
+  <text x="32" y="798" class="pin">GPIO5  PWM</text>
+  <text x="32" y="820" class="pin">GND</text>
+  <rect x="380" y="750" width="230" height="80" rx="6" class="box"/>
+  <text x="392" y="772" class="title">PWM-Motortreiber</text>
+  <text x="392" y="798" class="pin">PWM / IN</text>
+  <text x="392" y="820" class="pin">GND</text>
+  <text x="520" y="798" class="pin">M+  M-</text>
+  <text x="520" y="820" class="pin">12V GND</text>
+  <path d="M190 794 H380" class="wdat"/>
+  <path d="M190 816 H380" class="wgnd"/>
+  <circle cx="270" cy="794" r="3.5" class="dot"/>
+  <rect x="264" y="797" width="12" height="16" fill="#fff" stroke="#555" stroke-width="2"/>
+  <circle cx="270" cy="816" r="3.5" class="dot"/>
+  <text x="200" y="787" class="small">20 kHz PWM, 3,3 V</text>
+  <text x="200" y="840" class="small">10 kΩ Pull-down: Motor aus beim Booten</text>
+  <path d="M610 794 H680" stroke="#555" stroke-width="2.5"/>
+  <circle cx="705" cy="794" r="24" fill="#fff" stroke="#555" stroke-width="2"/>
+  <text x="697" y="799" class="title">M</text>
+  <text x="740" y="790" class="small">Shaker-Motor, Drehrichtung egal</text>
+  <path d="M610 816 H660" class="w5v"/>
+  <text x="664" y="830" class="small">12 V aus dem Flipper / eigenem Netzteil</text>
 </svg>

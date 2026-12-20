@@ -86,6 +86,10 @@ Der Controller muss daher Nachrichten mit 2 **und** 3 Bytes annehmen.
 | `0x07` | BEAT | `sendI2C(0x60,0x07,bpm)` | optional: Ringe pulsieren im Takt (0 = aus). BPM nach Gehör einstellen. |
 | `0x08` | COLORORDER | `sendI2CW(0x60,0x08,seg + 256*o)` | Farbreihenfolge eines Segments: o = 0 RGB, 1 RBG, 2 GRB, 3 GBR, 4 BRG, 5 BGR. Wird im Flash gespeichert. Normalerweise über den Assistenten der Weboberfläche. |
 | `0x09` | TESTCOLOR | `sendI2C(0x60,0x09,n)` | alles fest einfärben: 0 aus, 1 rot, 2 grün, 3 blau, 4 weiß. Endet mit der nächsten Szene. |
+| `0x0A` | SHAKE | `sendI2C(0x60,0x0A,n)` | Shaker n × 100 ms (max. 5 s), `n = 0` stoppt sofort. Mit `sendI2CW(0x60,0x0A,n + 256*stärke)` eigene Stärke. |
+| `0x0B` | SHAKE_PATTERN | `sendI2C(0x60,0x0B,m)` | Shaker-Muster m (Tabelle in 3.3), `sendI2CW` + 256*stärke für eigene Stärke |
+| `0x0C` | SHAKER_STRENGTH | `sendI2C(0x60,0x0C,s)` | Standardstärke 0–255, wird gespeichert |
+| `0x0D` | SHAKER_KICK | `sendI2CW(0x60,0x0D,ms/10 + 256*s)` | Anlaufstoß: Dauer in 10 ms (0 = aus) und Stärke, wird gespeichert |
 | `0x0F` | OTA | `sendI2C(0x60,0x0F,1)` | WLAN und OTA-Update für 10 min einschalten (`0` = sofort aus). Ohne Wirkung, solange `WIFI_ALWAYS_ON` gesetzt ist. |
 | `0x00` | STATUS | `readI2C(0x60,0x00)` | liefert Low = aktuelle Szene, High = Firmware-Version. Für den Test-Tab. |
 
@@ -185,6 +189,26 @@ jeder große Effekt beginnt oder endet an `CREA` und der Top-Bar-Mitte darüber.
 `SLING_L`/`SLING_R` und die Scoops bekommen keine eigenen Sounds; Effekte über
 Schalter (`SwitchScanner`) sind später möglich, gehören aber nicht zum I²C-Teil.
 
+### 3.3 Shaker (Reg `0x0A`/`0x0B`)
+
+Der Shaker ist ein 12-V-Motor mit Unwucht, angesteuert über einen PWM-Motortreiber
+(ein Pin, Drehrichtung egal). Er läuft immer mit konstanter Stärke, die
+Standardstärke wird einmal in der Weboberfläche eingestellt („dreht gerade gut“).
+Ein kurzer Anlaufstoß (Standard 80 ms) hilft dem Motor beim Losdrehen.
+
+| Nr | Muster | Ablauf (ms an/aus) |
+|---|---|---|
+| 1 | TAP | 150 |
+| 2 | SHORT | 300 |
+| 3 | DOUBLE | 200 / 150 / 200 |
+| 4 | LONG | 800 |
+| 5 | RUMBLE | 4 × 150 mit 100 Pause |
+| 6 | HEARTBEAT | 120 / 150 / 120, 500 Pause, 120 / 150 / 120 |
+| 7 | QUAKE | 2000 |
+
+Ein Muster ersetzt ein laufendes. Ein Rüttler so lang wie ein Sound geht mit
+Start `sendI2C(0x60,0x0A,30)` (max. 3 s) und Stop `sendI2C(0x60,0x0A,0)`.
+
 ---
 
 ## 4. Befehle pro Sound
@@ -268,7 +292,7 @@ Game Over → nach Ende der Musik automatisch ATTRACT.
 | `0x0071` | jingle/0584864131 **und** voice/0584864131 | extra ball music | `sendI2C(0x60,0x02,0x18)` | – |
 | `0x0072` | jingle/2366173604 | match_credit | `sendI2C(0x60,0x02,0x1A)` | – |
 | `0x0074` | jingle/1519368377 | special | `sendI2C(0x60,0x02,0x19)` | – |
-| `0x0076` | jingle/3519673530 **und** voice/3519673530 | multiball | `sendI2C(0x60,0x02,0x1B)` | – |
+| `0x0076` | jingle/3519673530 **und** voice/3519673530 | multiball | `sendI2C(0x60,0x02,0x1B);sendI2C(0x60,0x0B,0x07)` | – |
 | `0x0078` | jingle/0431690239 | replay | `sendI2C(0x60,0x02,0x19)` | – |
 
 ### 4.4 Effekte (sfx)
@@ -281,18 +305,18 @@ Game Over → nach Ende der Musik automatisch ATTRACT.
 | `0x0044` | sfx/1493843963 | swosh | `sendI2C(0x60,0x02,0x0D)` | – |
 | `0x0045` | sfx/1062969493 | electric | `sendI2C(0x60,0x02,0x02)` | – |
 | `0x0047` | sfx/4129264516 | electric | `sendI2C(0x60,0x02,0x03)` | – |
-| `0x0048` | sfx/2709053123 | electric_shock | `sendI2C(0x60,0x02,0x04)` | – |
-| `0x0049` | sfx/0540872981 | door_closing | `sendI2C(0x60,0x02,0x20)` | – |
-| `0x004A` | sfx/0130117204 | thunder | `sendI2C(0x60,0x02,0x01)` | – |
+| `0x0048` | sfx/2709053123 | electric_shock | `sendI2C(0x60,0x02,0x04);sendI2C(0x60,0x0B,0x03)` | – |
+| `0x0049` | sfx/0540872981 | door_closing | `sendI2C(0x60,0x02,0x20);sendI2C(0x60,0x0B,0x01)` | – |
+| `0x004A` | sfx/0130117204 | thunder | `sendI2C(0x60,0x02,0x01);sendI2C(0x60,0x0B,0x05)` | – |
 | `0x004C` | sfx/3386977159 | bell | `sendI2C(0x60,0x02,0x12)` | – |
-| `0x004D` | sfx/3601199329 (more thunder, thunder again) | Donner | `sendI2C(0x60,0x02,0x01)` | – |
-| `0x004E` | sfx/4258391323 | stoning hits | `sendI2C(0x60,0x02,0x22)` | – |
+| `0x004D` | sfx/3601199329 (more thunder, thunder again) | Donner | `sendI2C(0x60,0x02,0x01);sendI2C(0x60,0x0B,0x05)` | – |
+| `0x004E` | sfx/4258391323 | stoning hits | `sendI2C(0x60,0x02,0x22);sendI2C(0x60,0x0B,0x01)` | – |
 | `0x0052` | sfx/1094009832 | loosing | `sendI2C(0x60,0x02,0x0F)` | – |
 | `0x0055` | sfx/0869469979 | chord_1 | `sendI2C(0x60,0x02,0x12)` | – |
 | `0x0056` | sfx/2847772804 | spring | `sendI2C(0x60,0x02,0x0E)` | – |
 | `0x0057` | sfx/0433289639 (flipper lane, unknown) | Inlane | `sendI2C(0x60,0x02,0x23)` | – |
 | `0x0058` | sfx/0206727759 | ring_up | `sendI2C(0x60,0x02,0x0E)` | – |
-| `0x0059` | sfx/2792920809 | explosion | `sendI2C(0x60,0x02,0x05)` | – |
+| `0x0059` | sfx/2792920809 | explosion | `sendI2C(0x60,0x02,0x05);sendI2C(0x60,0x0B,0x02)` | – |
 | `0x005A` | sfx/3218367496 | rejected_orbit | `sendI2C(0x60,0x02,0x0D)` | – |
 | `0x005B` | sfx/2994335692 | synth_short | `sendI2C(0x60,0x02,0x12)` | – |
 | `0x005F` | sfx/0826877068 | sound_test | `sendI2C(0x60,0x01,0x12)` | `sendI2C(0x60,0x01,0x01)` |
@@ -300,18 +324,18 @@ Game Over → nach Ende der Musik automatisch ATTRACT.
 | `0x0061` | sfx/4136902855 | tilt | `sendI2C(0x60,0x02,0x1C)` | – |
 | `0x0065` | sfx/0952588645 | chord_up | `sendI2C(0x60,0x02,0x0E)` | – |
 | `0x006A` | sfx/2538499873 | rain | `sendI2C(0x60,0x03,0x1D)` | `sendI2C(0x60,0x04,0x1D)` |
-| `0x006B` | sfx/3814871264 | eject | `sendI2C(0x60,0x02,0x21)` | – |
-| `0x006D` | sfx/0070112572 | chopter | `sendI2C(0x60,0x02,0x1F)` | – |
+| `0x006B` | sfx/3814871264 | eject | `sendI2C(0x60,0x02,0x21);sendI2C(0x60,0x0B,0x01)` | – |
+| `0x006D` | sfx/0070112572 | chopter | `sendI2C(0x60,0x02,0x1F);sendI2C(0x60,0x0B,0x05)` | – |
 | `0x006E` | sfx/3527128849 | stairs_up | `sendI2C(0x60,0x02,0x0E)` | – |
-| `0x006F` | sfx/2488676359 | loud_explosion | `sendI2C(0x60,0x02,0x05)` | – |
+| `0x006F` | sfx/2488676359 | loud_explosion | `sendI2C(0x60,0x02,0x05);sendI2C(0x60,0x0B,0x04)` | – |
 | `0x0075` | sfx/2776373344 | down_and_up | `sendI2C(0x60,0x02,0x0F)` | `sendI2C(0x60,0x02,0x0E)` |
 | `0x0077` | sfx/3034025522 | chord_winning | `sendI2C(0x60,0x02,0x13)` | – |
-| `0x007A` | sfx/1545771977 | echo_loud_explosion | `sendI2C(0x60,0x02,0x06)` | – |
-| `0x007B` | sfx/1361872752 | explosion | `sendI2C(0x60,0x02,0x05)` | – |
-| `0x007C` | sfx/2695435598 | explosion_2 | `sendI2C(0x60,0x02,0x05)` | – |
-| `0x007D` | sfx/4247154371 | explosion_3 | `sendI2C(0x60,0x02,0x05)` | – |
+| `0x007A` | sfx/1545771977 | echo_loud_explosion | `sendI2C(0x60,0x02,0x06);sendI2C(0x60,0x0B,0x05)` | – |
+| `0x007B` | sfx/1361872752 | explosion | `sendI2C(0x60,0x02,0x05);sendI2C(0x60,0x0B,0x02)` | – |
+| `0x007C` | sfx/2695435598 | explosion_2 | `sendI2C(0x60,0x02,0x05);sendI2C(0x60,0x0B,0x02)` | – |
+| `0x007D` | sfx/4247154371 | explosion_3 | `sendI2C(0x60,0x02,0x05);sendI2C(0x60,0x0B,0x02)` | – |
 | `0x007E` | sfx/0190307913 | shot | `sendI2C(0x60,0x02,0x11)` | – |
-| `0x0093` | sfx/3044456105 **und** voice/3044456105 | roar franky | `sendI2C(0x60,0x02,0x09)` | – |
+| `0x0093` | sfx/3044456105 **und** voice/3044456105 | roar franky | `sendI2C(0x60,0x02,0x09);sendI2C(0x60,0x0A,30)` | `sendI2C(0x60,0x0A,0)` |
 | `0x0094` | sfx/1093482395 | stream | `sendI2C(0x60,0x02,0x1E)` | – |
 | `0x00B6` | sfx/0917641359 | say_my_name (Kreatur) | `sendI2C(0x60,0x03,0x30)` | `sendI2C(0x60,0x04,0x30)` |
 | `0x00CE` | sfx/0852817464 | mode change | `sendI2C(0x60,0x02,0x14)` | – |
@@ -332,26 +356,26 @@ Effekt existiert, bekommen einen FX statt HOLD.
 |---|---|---|---|---|
 | `0x0041` | voice/0574192814 | sega | `sendI2C(0x60,0x02,0x26)` | – |
 | `0x00CA` | voice/4182032848 | sega | `sendI2C(0x60,0x02,0x26)` | – |
-| `0x0046` | voice/1467167966 | shout | `sendI2C(0x60,0x02,0x09)` | – |
+| `0x0046` | voice/1467167966 | shout | `sendI2C(0x60,0x02,0x09);sendI2C(0x60,0x0B,0x02)` | – |
 | `0x004B` | voice/1031247349 | mode final score | `sendI2C(0x60,0x02,0x13)` | – |
-| `0x005C` | voice/0187747334 | live_live_live | `sendI2C(0x60,0x02,0x0A)` | – |
-| `0x0088` | voice/1379099204 | live_live_live | `sendI2C(0x60,0x02,0x0A)` | – |
-| `0x009A` | voice/1464736242 | alive | `sendI2C(0x60,0x02,0x0A)` | – |
-| `0x0086` | voice/2404538148 | its_alive | `sendI2C(0x60,0x02,0x0B)` | – |
+| `0x005C` | voice/0187747334 | live_live_live | `sendI2C(0x60,0x02,0x0A);sendI2C(0x60,0x0B,0x06)` | – |
+| `0x0088` | voice/1379099204 | live_live_live | `sendI2C(0x60,0x02,0x0A);sendI2C(0x60,0x0B,0x06)` | – |
+| `0x009A` | voice/1464736242 | alive | `sendI2C(0x60,0x02,0x0A);sendI2C(0x60,0x0B,0x06)` | – |
+| `0x0086` | voice/2404538148 | its_alive | `sendI2C(0x60,0x02,0x0B);sendI2C(0x60,0x0B,0x06)` | – |
 | `0x005E` | voice/3672734450 | north pole voice | `sendI2C(0x60,0x02,0x24)` | – |
 | `0x00A4` | voice/2949800818 | frozen | `sendI2C(0x60,0x02,0x24)` | – |
 | `0x0063` | voice/2075947761 | drained_ball | `sendI2C(0x60,0x02,0x17)` | – |
 | `0x0099` | voice/4006311132 | ballsaver | `sendI2C(0x60,0x02,0x16)` | – |
 | `0x00AD` | voice/0295814080 | live_again | `sendI2C(0x60,0x02,0x16)` | – |
-| `0x0070` | voice/1410767636 | jackpot | `sendI2C(0x60,0x02,0x07)` | – |
-| `0x00AB` | voice/2540949157 | jackpot | `sendI2C(0x60,0x02,0x07)` | – |
-| `0x00C4` | voice/3665695688 | jackpot_lip | `sendI2C(0x60,0x02,0x07)` | – |
-| `0x0079` | voice/3461194205 | super_super_super_jackpot | `sendI2C(0x60,0x02,0x08)` | – |
-| `0x00B8` | voice/1352780954 | super_super_super | `sendI2C(0x60,0x02,0x08)` | – |
+| `0x0070` | voice/1410767636 | jackpot | `sendI2C(0x60,0x02,0x07);sendI2C(0x60,0x0B,0x03)` | – |
+| `0x00AB` | voice/2540949157 | jackpot | `sendI2C(0x60,0x02,0x07);sendI2C(0x60,0x0B,0x03)` | – |
+| `0x00C4` | voice/3665695688 | jackpot_lip | `sendI2C(0x60,0x02,0x07);sendI2C(0x60,0x0B,0x03)` | – |
+| `0x0079` | voice/3461194205 | super_super_super_jackpot | `sendI2C(0x60,0x02,0x08);sendI2C(0x60,0x0B,0x04)` | – |
+| `0x00B8` | voice/1352780954 | super_super_super | `sendI2C(0x60,0x02,0x08);sendI2C(0x60,0x0B,0x04)` | – |
 | `0x00AE` | voice/0928914255 | millions | `sendI2C(0x60,0x02,0x13)` | – |
 | `0x00C7` | voice/2747972289 | millions | `sendI2C(0x60,0x02,0x13)` | – |
 | `0x0081` | voice/2442572641 | electricity_is_the_key | `sendI2C(0x60,0x02,0x02)` | – |
-| `0x00AA` | voice/3640879788 | its_overloading | `sendI2C(0x60,0x02,0x04)` | – |
+| `0x00AA` | voice/3640879788 | its_overloading | `sendI2C(0x60,0x02,0x04);sendI2C(0x60,0x0B,0x05)` | – |
 | `0x00AF` | voice/1646415719 | we_need_more_power | `sendI2C(0x60,0x02,0x0E)` | – |
 | `0x00A1` | voice/2589418735 | creature | `sendI2C(0x60,0x02,0x09)` | – |
 | `0x00A5` | voice/0892407091 | graveyard | `sendI2C(0x60,0x02,0x14)` | – |
@@ -486,7 +510,9 @@ reicht dafür nicht. Der C3 selbst kann vom 5-V-Pin des Headers versorgt werden.
 2. ~~Firmware~~ → [esp32c3/](../esp32c3/README.md), baut, auf Hardware noch nicht getestet.
 3. Im TILT!Audio-Test-Tab die Szenen und Effekte einzeln auslösen
    (`sendI2C(0x60,0x01,0x12)` für den Segmenttest).
-4. `serial.txt`/`stopcmd.txt` in die Sound-Ordner schreiben (lässt sich aus den
-   Tabellen oben per Skript erzeugen).
+4. ~~`serial.txt`/`stopcmd.txt` in die Sound-Ordner schreiben~~ → erledigt für die
+   WAV-Version mit `python3 tools/write_sound_commands.py "<Soundset-Ordner>"`. Das
+   Skript liest die Tabellen aus Abschnitt 4; nach Änderungen einfach erneut laufen
+   lassen (`--dry-run` zeigt vorher, was sich ändert).
 5. Ein Spiel mit Log mitschneiden und die mit **(Annahme)** markierten Zuordnungen
    prüfen.
