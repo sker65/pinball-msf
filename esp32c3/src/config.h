@@ -18,7 +18,7 @@
 
 // Shaker: PWM an den Motortreiber (ein Pin, Drehrichtung egal).
 // 10 kOhm Pull-down am Pin, damit der Motor beim Booten/Flashen aus bleibt.
-#define PIN_SHAKER 5
+#define PIN_SHAKER 4
 #define SHAKER_PWM_FREQ 20000   // 20 kHz, unhörbar; bei trägen Treibern ggf. 1000
 #define SHAKER_MAX_MS 5000      // längster einzelner Rüttler
 #define LED_TYPE WS2811

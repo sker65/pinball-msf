@@ -13,19 +13,22 @@ Zum Ausprobieren ohne Flipper gibt es eine Weboberfläche und eine serielle Kons
 
 ![Verdrahtung](docs/wiring.svg)
 
+Das Board ist von oben gezeichnet (Bauteilseite, USB-C oben). Vor dem Löten die
+Pinbelegung mit dem Aufdruck auf deinem Board vergleichen, es gibt Varianten.
+
 | Von | Nach | Hinweis |
 |---|---|---|
 | TILT!Audio `I2C_3V3` Pin 1 (SDA) | C3 GPIO6 | direkt, Pull-ups sitzen auf dem Pi (3,3 V) |
 | TILT!Audio `I2C_3V3` Pin 2 (SCL) | C3 GPIO7 | direkt |
 | TILT!Audio `I2C_3V3` Pin 4 (GND) | C3 GND | |
-| TILT!Audio `I2C_3V3` Pin 5 (+5V) | C3 5V, 74AHCT125 VCC (14) | Pin 3 (+3V3) bleibt frei |
+| TILT!Audio `I2C_3V3` Pin 5 (+5V) | C3 5V | Pin 3 (+3V3) bleibt frei |
 | C3 GPIO10 | 74AHCT125 1A (2) | LED-Daten, 3,3 V |
 | 74AHCT125 1Y (3) | 330 Ω → DIN der Kette | 5 V, Kabel kurz halten |
 | 74AHCT125 1OE (1), GND (7) | GND | 100 nF zwischen VCC und GND |
 | 74AHCT125 2A, 3A, 4A (5, 9, 12) | GND | unbenutzte Eingänge |
 | 74AHCT125 2OE, 3OE, 4OE (4, 10, 13) | VCC | unbenutzte Ausgänge abgeschaltet |
-| LED-Netzteil 5 V | +5V/GND der Kette | 1000 µF am Eingang, Masse mit allem verbinden |
-| C3 GPIO5 | PWM-Eingang des Motortreibers (Shaker) | 10 kΩ nach GND, damit der Motor beim Booten aus bleibt |
+| LED-Netzteil 5 V | +5V/GND der Kette, 74AHCT125 VCC (14) | 1000 µF am Eingang, Masse mit allem verbinden |
+| C3 GPIO4 | PWM-Eingang des Motortreibers (Shaker) | 10 kΩ nach GND, damit der Motor beim Booten aus bleibt |
 | C3 GND | GND des Motortreibers | Motor selbst an 12 V über den Treiber |
 
 Warum der Pegelwandler: Die LEDs erwarten bei 5 V Versorgung als High mindestens
@@ -56,7 +59,7 @@ sich prüfen, ob Lage und Richtung stimmen.
 
 ## Shaker
 
-Der Shaker (12-V-Motor mit Unwucht) hängt über einen PWM-Motortreiber an GPIO5.
+Der Shaker (12-V-Motor mit Unwucht) hängt über einen PWM-Motortreiber an GPIO4.
 Ein Pin reicht, die Drehrichtung ist egal. Die meisten Treiber-Module nehmen
 3,3-V-PWM direkt; die PWM-Frequenz ist 20 kHz (`SHAKER_PWM_FREQ` in `config.h`),
 bei trägen Treibern (z. B. mit Optokoppler) auf 1000 Hz senken.
