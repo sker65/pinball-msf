@@ -112,6 +112,10 @@ void LightShow::apply(const Cmd& c, uint32_t now) {
       setColorOrder(lo, hi);
       break;
 
+    case Reg::LEADPIXEL:
+      setLeadPixels(lo);
+      break;
+
     case Reg::TESTCOLOR:
       testCol = lo <= 4 ? lo : 0;
       break;

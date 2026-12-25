@@ -21,6 +21,7 @@ enum : uint8_t {
   SHAKE_PATTERN = 0x0B,    // sendI2C: Muster 1..7; sendI2CW: + 256*stärke
   SHAKER_STRENGTH = 0x0C,  // Standardstärke 0..255, wird gespeichert
   SHAKER_KICK = 0x0D,      // sendI2CW: anlauf_ms/10 + 256*anlaufstärke, wird gespeichert
+  LEADPIXEL = 0x0E,  // 1 = Vorschalt-LED (Dioden-Trick) vor der Kette, 0 = keine; wird gespeichert
   OTA = 0x0F,
 };
 }

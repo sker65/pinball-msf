@@ -16,7 +16,7 @@
 #include "shaker.h"
 
 static CRGB leds[NUM_LEDS];  // gerechnet wird in RGB
-static CRGB wire[NUM_LEDS];  // Ausgabe: Kanäle pro Segment umsortiert
+static CRGB wire[WIRE_LEDS];  // Ausgabe: Kanäle pro Segment umsortiert, ggf. mit Vorschalt-LED
 
 // leds -> wire -> LED-Kette
 static void present() {
@@ -68,7 +68,7 @@ void setup() {
   initSegments();
   colorfixBegin();
   // Reihenfolge und Farbkorrektur macht colorfixApply() pro Segment
-  FastLED.addLeds<LED_TYPE, PIN_LED_DATA, RGB>(wire, NUM_LEDS).setCorrection(UncorrectedColor);
+  FastLED.addLeds<LED_TYPE, PIN_LED_DATA, RGB>(wire, WIRE_LEDS).setCorrection(UncorrectedColor);
   FastLED.clear(true);
 
   cmdBegin();

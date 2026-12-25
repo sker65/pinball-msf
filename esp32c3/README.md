@@ -35,6 +35,14 @@ Warum der Pegelwandler: Die LEDs erwarten bei 5 V Versorgung als High mindestens
 3,5 V, der C3 liefert 3,3 V. Es muss ein **AHCT** (oder HCT) sein; AHC/HC ohne „T“
 erkennt 3,3 V nicht sicher. BSS138-Module sind für 800 kHz zu langsam.
 
+Ohne Pegelwandler geht der **Dioden-Trick**: Vor die Kette kommt eine zusätzliche
+WS2812, deren +5V über eine Diode (z. B. 1N4148 oder 1N4001) läuft. Mit rund 4,3 V
+Versorgung erkennt sie die 3,3 V vom C3 als High und gibt das Signal mit ihrem
+Pegel an die Kette weiter. GPIO10 dann über 330 Ω direkt an DIN dieser LED. In der
+Weboberfläche „Vorschalt-LED“ einschalten (oder `14 1` seriell, Reg `0x0E`): Die
+Vorschalt-LED bleibt dunkel und alle anderen rücken um eins nach hinten. Die
+Einstellung wird gespeichert.
+
 Nicht benutzen: GPIO2, 8, 9 (Strapping-Pins; 8 ist die blaue LED, 9 die BOOT-Taste).
 Keinen Pro Mini gleichzeitig auf dem Steckplatz des TILT!Audio-Boards betreiben.
 

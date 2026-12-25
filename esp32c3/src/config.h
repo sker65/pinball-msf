@@ -15,6 +15,11 @@
 #define PIN_STATUS_LED 8
 
 #define NUM_LEDS 116
+// Ausgabe immer mit einer LED mehr: Mit dem Dioden-Trick (erste LED über eine
+// Diode mit ~4,3 V versorgt, statt Pegelwandler) sitzt diese Vorschalt-LED vorne
+// und bleibt dunkel; ohne Vorschalt-LED geht das letzte Pixel ins Leere.
+// Umschalten per Reg 0x0E oder Weboberfläche, wird gespeichert.
+#define WIRE_LEDS (NUM_LEDS + 1)
 
 // Shaker: PWM an den Motortreiber (ein Pin, Drehrichtung egal).
 // 10 kOhm Pull-down am Pin, damit der Motor beim Booten/Flashen aus bleibt.

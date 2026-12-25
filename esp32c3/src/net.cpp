@@ -150,6 +150,7 @@ static void handleState() {
   j += ",\"shaker\":{\"on\":" + String(shaker.running() ? "true" : "false") + ",\"duty\":" + String(shaker.duty()) +
        ",\"strength\":" + String(shaker.strength()) + ",\"kickMs\":" + String(shaker.kickMs()) +
        ",\"kickStrength\":" + String(shaker.kickStrength()) + "}";
+  j += ",\"lead\":" + String(leadPixels());
   j += ",\"orders\":[";
   for (int s = 0; s < SEG_COUNT; s++) {
     if (s) j += ',';

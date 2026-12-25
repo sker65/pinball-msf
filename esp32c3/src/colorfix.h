@@ -15,5 +15,9 @@ uint8_t colorOrder(uint8_t seg);
 bool setColorOrder(uint8_t seg, uint8_t order);
 const char* colorOrderName(uint8_t order);
 
-// in (RGB, logisch) -> out (Bytes in Leitungsreihenfolge)
+// Vorschalt-LED (Dioden-Trick): 0 oder 1, wird gespeichert
+uint8_t leadPixels();
+void setLeadPixels(uint8_t n);
+
+// in (RGB, logisch, NUM_LEDS) -> out (Bytes in Leitungsreihenfolge, WIRE_LEDS)
 void colorfixApply(const CRGB* in, CRGB* out);

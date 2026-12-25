@@ -37,6 +37,10 @@ table{border-collapse:collapse;margin-top:6px;font-size:.85em}td,th{padding:2px 
 <button onclick="cmd(11,4)">4 LONG</button><button onclick="cmd(11,5)">5 RUMBLE</button><button onclick="cmd(11,6)">6 HEARTBEAT</button>
 <button onclick="cmd(11,7)">7 QUAKE</button><button onclick="cmd(10,0)">Stopp</button>
 <span id="shst" class="note"></span>
+<h2>Vorschalt-LED</h2>
+<label><input id="lead" type="checkbox" onchange="cmd(14,this.checked?1:0)"> Vorschalt-LED (Dioden-Trick) vor der Kette</label>
+<div class="note">An, wenn statt des Pegelwandlers eine zusätzliche WS2812 mit Diode in der Versorgung vor der Kette sitzt.
+Sie bleibt dunkel, alle anderen LEDs rücken um eins nach hinten. Wird gespeichert.</div>
 <h2>Farbreihenfolge einrichten (wird gespeichert)</h2>
 <div class="note">Lichterkette und flache Strips haben unterschiedliche Farbreihenfolgen.
 1. &bdquo;Alles Rot&ldquo; drücken und pro Segment eintragen, welche Farbe du wirklich siehst.
@@ -100,6 +104,7 @@ async function poll(){
    `WLAN: ${s.ssid} ${s.ip} RSSI ${s.rssi}  freier Speicher ${s.heap}`;
   document.getElementById('br').value=s.brightness;
   orders=s.orders;
+  document.getElementById('lead').checked=!!s.lead;
   const sh=s.shaker,act=document.activeElement;
   if(act.id!='shs'){document.getElementById('shs').value=sh.strength;document.getElementById('shsv').textContent=sh.strength}
   if(act.id!='shk')document.getElementById('shk').value=sh.kickMs;

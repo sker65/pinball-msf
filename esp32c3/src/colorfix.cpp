@@ -35,6 +35,7 @@ static const uint8_t MAP[CO_COUNT][3] = {
 static const char* NAMES[CO_COUNT] = {"RGB", "RBG", "GRB", "GBR", "BRG", "BGR"};
 
 static uint8_t order[SEG_COUNT];
+static uint8_t lead = 0;
 static Preferences prefs;
 
 void colorfixBegin() {
@@ -43,6 +44,16 @@ void colorfixBegin() {
   if (n != sizeof(order)) memcpy(order, DEFAULT_ORDER, sizeof(order));
   for (auto& o : order)
     if (o >= CO_COUNT) o = CO_RGB;
+  lead = prefs.getUChar("lead", 0) ? 1 : 0;
+}
+
+uint8_t leadPixels() { return lead; }
+
+void setLeadPixels(uint8_t n) {
+  n = n ? 1 : 0;
+  if (n == lead) return;
+  lead = n;
+  prefs.putUChar("lead", lead);
 }
 
 uint8_t colorOrder(uint8_t seg) { return seg < SEG_COUNT ? order[seg] : CO_RGB; }
@@ -59,6 +70,8 @@ const char* colorOrderName(uint8_t o) { return o < CO_COUNT ? NAMES[o] : "?"; }
 
 void colorfixApply(const CRGB* in, CRGB* out) {
   const CRGB corrString(TypicalPixelString), corrStrip(TypicalLEDStrip);
+  out[lead ? 0 : NUM_LEDS] = CRGB::Black;  // Vorschalt-LED dunkel bzw. Pixel ins Leere
+  out += lead;
   for (int i = 0; i < NUM_LEDS; i++) {
     uint8_t s = ledSeg[i];
     const CRGB& k = isStrip(s) ? corrStrip : corrString;
