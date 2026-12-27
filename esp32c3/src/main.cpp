@@ -10,8 +10,10 @@
 #include "commands.h"
 #include "config.h"
 #include "i2c_link.h"
+#include "ledout.h"
 #include "lightshow.h"
 #include "net.h"
+#include "pintest.h"
 #include "scenes.h"
 #include "shaker.h"
 
@@ -20,8 +22,9 @@ static CRGB wire[WIRE_LEDS];  // Ausgabe: Kanäle pro Segment umsortiert, ggf. m
 
 // leds -> wire -> LED-Kette
 static void present() {
+  if (pinTestActive()) return;  // Pin gehört gerade dem Pintest
   colorfixApply(leds, wire);
-  FastLED.show();
+  ledOutShow(wire, WIRE_LEDS);
 }
 static LightShow show;
 static uint32_t lastFrame = 0, statusLedOff = 0;
@@ -68,8 +71,8 @@ void setup() {
   initSegments();
   colorfixBegin();
   // Reihenfolge und Farbkorrektur macht colorfixApply() pro Segment
-  FastLED.addLeds<LED_TYPE, PIN_LED_DATA, RGB>(wire, WIRE_LEDS).setCorrection(UncorrectedColor);
-  FastLED.clear(true);
+  if (!ledOutBegin()) Serial.println("LED-Ausgabe (RMT) konnte nicht gestartet werden");
+  ledOutShow(wire, WIRE_LEDS);  // alles aus
 
   cmdBegin();
   show.begin(millis());
@@ -87,7 +90,8 @@ void loop() {
   Cmd c;
   while (cmdReceive(c)) {
     cmdLog(c, now);
-    if (Shaker::handles(c.reg)) shaker.apply(c, now);
+    if (c.reg == Reg::PINTEST) pinTestSet(c.val & 0xFF, now);
+    else if (Shaker::handles(c.reg)) shaker.apply(c, now);
     else show.apply(c, now);
     digitalWrite(PIN_STATUS_LED, LOW);  // kurz aufblitzen bei jedem Befehl
     statusLedOff = now + 30;
@@ -102,6 +106,7 @@ void loop() {
   if (ota >= 0) netRequestWindow(ota ? WIFI_OTA_MS : 0, now);
 
   shaker.update(now);
+  pinTestUpdate(now);
   i2cSetStatus(show.statusWord());
 
   if (now - lastFrame >= FRAME_MS) {

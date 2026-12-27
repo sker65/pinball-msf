@@ -201,6 +201,7 @@ void LightShow::render(uint32_t now, CRGB* out) {
     if (segOverride[s]) fill_solid(out + SEGMENTS[s].first, SEGMENTS[s].count, segColor[s]);
 
   // 6. Testfarbe für die Einrichtung der Farbreihenfolge
-  static const CRGB TEST[5] = {CRGB::Black, CRGB(255, 0, 0), CRGB(0, 255, 0), CRGB(0, 0, 255), CRGB(255, 255, 255)};
+  static const CRGB TEST[5] = {CRGB::Black, CRGB(TEST_LEVEL, 0, 0), CRGB(0, TEST_LEVEL, 0), CRGB(0, 0, TEST_LEVEL),
+                              CRGB(TEST_LEVEL, TEST_LEVEL, TEST_LEVEL)};
   if (testCol) fill_solid(out, NUM_LEDS, TEST[testCol]);
 }

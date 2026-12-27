@@ -1,4 +1,5 @@
 #include "shaker.h"
+#include <driver/gpio.h>
 #include <Arduino.h>
 #include <Preferences.h>
 #include "config.h"
@@ -28,6 +29,9 @@ void Shaker::begin() {
   // sofort aus, bevor irgendetwas anderes passiert
   pinMode(PIN_SHAKER, OUTPUT);
   digitalWrite(PIN_SHAKER, LOW);
+  pinMode(PIN_SHAKER_GND, OUTPUT);
+  digitalWrite(PIN_SHAKER_GND, LOW);
+  gpio_set_drive_capability((gpio_num_t)PIN_SHAKER_GND, GPIO_DRIVE_CAP_3);
   ledcAttach(PIN_SHAKER, SHAKER_PWM_FREQ, 8);
   setDuty(0);
   prefs.begin("shaker", false);

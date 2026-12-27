@@ -90,8 +90,9 @@ Der Controller muss daher Nachrichten mit 2 **und** 3 Bytes annehmen.
 | `0x0B` | SHAKE_PATTERN | `sendI2C(0x60,0x0B,m)` | Shaker-Muster m (Tabelle in 3.3), `sendI2CW` + 256*stärke für eigene Stärke |
 | `0x0C` | SHAKER_STRENGTH | `sendI2C(0x60,0x0C,s)` | Standardstärke 0–255, wird gespeichert |
 | `0x0D` | SHAKER_KICK | `sendI2CW(0x60,0x0D,ms/10 + 256*s)` | Anlaufstoß: Dauer in 10 ms (0 = aus) und Stärke, wird gespeichert |
-| `0x0E` | LEADPIXEL | `sendI2C(0x60,0x0E,1)` | Vorschalt-LED (Dioden-Trick) vor der Kette: `1` = vorhanden, bleibt dunkel, alle LEDs rücken um eins nach hinten; `0` = keine. Wird gespeichert. |
+| `0x0E` | LEADPIXEL | `sendI2C(0x60,0x0E,1)` | Vorschalt-LED (Dioden-Trick) vor der Kette: `1` = vorhanden, blinkt rot im Sekundentakt, alle LEDs rücken um eins nach hinten; `0` = keine. Wird gespeichert. |
 | `0x0F` | OTA | `sendI2C(0x60,0x0F,1)` | WLAN und OTA-Update für 10 min einschalten (`0` = sofort aus). Ohne Wirkung, solange `WIFI_ALWAYS_ON` gesetzt ist. |
+| `0x10` | PINTEST | `sendI2C(0x60,0x10,1)` | Fehlersuche: GPIO10 wechselt jede Sekunde zwischen 3,3 V und 0 V, LEDs werden nicht angesteuert. `0` (oder nach 2 min) startet den C3 neu. Normalerweise über die Weboberfläche. |
 | `0x00` | STATUS | `readI2C(0x60,0x00)` | liefert Low = aktuelle Szene, High = Firmware-Version. Für den Test-Tab. |
 
 Rangfolge beim Zeichnen: **Szene → HOLD-Effekte → FX**. Jeder Effekt belegt nur

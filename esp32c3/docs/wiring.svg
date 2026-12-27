@@ -54,7 +54,7 @@
   <circle cx="396" cy="206" r="6" fill="#222" class="pad"/>
   <circle cx="396" cy="232" r="6" fill="#d4a017" class="pad"/>
   <circle cx="396" cy="258" r="6" fill="#93c" class="pad"/>
-  <circle cx="396" cy="284" r="6" fill="#d4a017" class="pad"/>
+  <circle cx="396" cy="284" r="6" fill="#222" class="pad"/>
   <circle cx="396" cy="310" r="6" fill="#d4a017" class="pad"/>
   <circle cx="396" cy="336" r="6" fill="#d4a017" class="pad"/>
   <circle cx="396" cy="362" r="6" fill="#d4a017" class="pad"/>
@@ -62,7 +62,7 @@
   <text x="407" y="210" class="bpin">GND</text>
   <text x="407" y="236" class="bpinx">3V3</text>
   <text x="407" y="262" class="bpin">4</text>
-  <text x="407" y="288" class="bpinx">3</text>
+  <text x="407" y="288" class="bpin">3</text>
   <text x="407" y="314" class="bpinx">2</text>
   <text x="407" y="340" class="bpinx">1</text>
   <text x="407" y="366" class="bpinx">0</text>
@@ -118,18 +118,22 @@
   <rect x="40" y="220" width="210" height="110" rx="6" class="box"/>
   <text x="52" y="240" class="title">PWM-Motortreiber</text>
   <text x="240" y="262" class="pin" text-anchor="end">PWM / IN</text>
+  <text x="240" y="288" class="pin" text-anchor="end">GND</text>
   <text x="52" y="322" class="pin">12V GND</text>
   <text x="146" y="322" class="pin">M+  M−</text>
   <!-- PWM -->
   <path d="M390 258 H250" class="wpwm"/>
   <text x="256" y="251" class="small">PWM</text>
-  <circle cx="300" cy="258" r="3.5" class="dot"/>
-  <path d="M300 258 V272 M300 302 V312" class="wgnd" stroke-width="2"/>
-  <rect x="294" y="272" width="12" height="30" fill="#fff" stroke="#555" stroke-width="2"/>
-  <use href="#gnd" x="300" y="312"/>
-  <text x="312" y="292" class="small">10 kΩ</text>
-  <text x="270" y="346" class="small">Pull-down: Motor aus</text>
-  <text x="270" y="360" class="small">beim Booten</text>
+  <!-- Signalmasse GPIO3 (fest LOW) -->
+  <path d="M390 284 H250" class="wgnd"/>
+  <text x="256" y="300" class="small">GND (GPIO3 = LOW)</text>
+  <!-- Pull-down zwischen PWM und Signalmasse -->
+  <circle cx="320" cy="258" r="3.5" class="dot"/>
+  <circle cx="320" cy="284" r="3.5" class="dot"/>
+  <rect x="314" y="263" width="12" height="16" fill="#fff" stroke="#555" stroke-width="2"/>
+  <text x="330" y="246" class="small">10 kΩ</text>
+  <text x="40" y="464" class="small">10 kΩ Pull-down: Motor aus beim Booten.</text>
+  <text x="40" y="478" class="small">GPIO3 ist nur Signalmasse, der Motorstrom läuft über die 12-V-Masse!</text>
   <!-- 12V und GND -->
   <path d="M66 330 V368" class="w12"/>
   <text x="40" y="384" class="small">+12 V</text>
@@ -193,6 +197,7 @@
   <text x="54" y="540" class="small">TILT!Audio und Motortreiber (12-V-Masse).</text>
   <text x="54" y="562" class="small">Die 5 V vom TILT!Audio und die 5 V vom LED-Netzteil</text>
   <text x="54" y="576" class="small">nicht miteinander verbinden.</text>
+  <text x="54" y="598" class="small">Statt des 74AHCT125 geht auch der Dioden-Trick, siehe README.</text>
 
   <!-- ================= Reihenfolge in der Kette ================= -->
   <line x1="20" y1="806" x2="940" y2="806" stroke="#ccc"/>

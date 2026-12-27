@@ -454,7 +454,8 @@ static void sceneTest(CRGB* l, uint32_t t, uint32_t now) {
 // Farbtest: alles Rot, Grün, Blau, Weiß im Wechsel (je 2 s). Ein Segment mit
 // falscher Farbe hat eine falsche Farbreihenfolge (Reg 0x08 / Weboberfläche).
 static void sceneColorTest(CRGB* l, uint32_t t, uint32_t now) {
-  static const CRGB cols[4] = {CRGB(255, 0, 0), CRGB(0, 255, 0), CRGB(0, 0, 255), CRGB(255, 255, 255)};
+  static const CRGB cols[4] = {CRGB(TEST_LEVEL, 0, 0), CRGB(0, TEST_LEVEL, 0), CRGB(0, 0, TEST_LEVEL),
+                              CRGB(TEST_LEVEL, TEST_LEVEL, TEST_LEVEL)};
   fill_solid(l, NUM_LEDS, cols[(t / 2000) % 4]);
 }
 

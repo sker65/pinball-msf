@@ -23,6 +23,7 @@ enum : uint8_t {
   SHAKER_KICK = 0x0D,      // sendI2CW: anlauf_ms/10 + 256*anlaufstärke, wird gespeichert
   LEADPIXEL = 0x0E,  // 1 = Vorschalt-LED (Dioden-Trick) vor der Kette, 0 = keine; wird gespeichert
   OTA = 0x0F,
+  PINTEST = 0x10,  // 1 = GPIO10 im Sekundentakt 3,3 V / 0 V, 0 = aus (Neustart)
 };
 }
 

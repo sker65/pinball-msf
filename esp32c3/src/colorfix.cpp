@@ -1,14 +1,15 @@
 #include "colorfix.h"
+#include <Arduino.h>
 #include <Preferences.h>
 
-// Annahme bis zum Test: flache Strips (Top-Bar, Scoops) sind GRB wie die
-// meisten WS2812B-Strips, alles andere RGB wie im alten Code.
+// Am Flipper getestet: Ringe, Top-Bar, Figur und Scoops sind GRB (WS2812B),
+// die GI-Lichterkette ist RGB.
 // Über Weboberfläche oder Reg 0x08 änderbar, wird im Flash gespeichert.
 static const uint8_t DEFAULT_ORDER[SEG_COUNT] = {
-    CO_RGB,  // SPK_R
-    CO_RGB,  // SPK_L
+    CO_GRB,  // SPK_R
+    CO_GRB,  // SPK_L
     CO_GRB,  // TOP
-    CO_RGB,  // CREA
+    CO_GRB,  // CREA
     CO_RGB,  // GI_UP
     CO_GRB,  // SCOOP_UP
     CO_RGB,  // GI_L
@@ -70,7 +71,10 @@ const char* colorOrderName(uint8_t o) { return o < CO_COUNT ? NAMES[o] : "?"; }
 
 void colorfixApply(const CRGB* in, CRGB* out) {
   const CRGB corrString(TypicalPixelString), corrStrip(TypicalLEDStrip);
-  out[lead ? 0 : NUM_LEDS] = CRGB::Black;  // Vorschalt-LED dunkel bzw. Pixel ins Leere
+  // Vorschalt-LED blinkt rot im Sekundentakt (Kontrolle, dass Daten ankommen).
+  // Gesendet als GRB wie bei WS2812B; zeigt sie grün, ist sie RGB.
+  if (lead) out[0] = (millis() / 500) % 2 ? CRGB::Black : CRGB(0, 255, 0);
+  else out[NUM_LEDS] = CRGB::Black;  // Pixel ins Leere
   out += lead;
   for (int i = 0; i < NUM_LEDS; i++) {
     uint8_t s = ledSeg[i];

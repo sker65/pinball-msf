@@ -7,6 +7,7 @@
 #include "commands.h"
 #include "effects.h"
 #include "i2c_link.h"
+#include "pintest.h"
 #include "scenes.h"
 #include "shaker.h"
 #include "web_ui.h"
@@ -151,6 +152,7 @@ static void handleState() {
        ",\"strength\":" + String(shaker.strength()) + ",\"kickMs\":" + String(shaker.kickMs()) +
        ",\"kickStrength\":" + String(shaker.kickStrength()) + "}";
   j += ",\"lead\":" + String(leadPixels());
+  j += ",\"pintest\":" + String(pinTestActive() ? (pinTestLevel() ? 2 : 1) : 0);
   j += ",\"orders\":[";
   for (int s = 0; s < SEG_COUNT; s++) {
     if (s) j += ',';

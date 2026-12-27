@@ -24,14 +24,20 @@
 // Shaker: PWM an den Motortreiber (ein Pin, Drehrichtung egal).
 // 10 kOhm Pull-down am Pin, damit der Motor beim Booten/Flashen aus bleibt.
 #define PIN_SHAKER 4
+// GPIO3 liegt direkt neben GPIO4 und wird fest auf LOW gelegt: Signalmasse für den
+// Motortreiber (nur Signal, der Motorstrom muss über die 12-V-Masse zurück!)
+#define PIN_SHAKER_GND 3
 #define SHAKER_PWM_FREQ 20000   // 20 kHz, unhörbar; bei trägen Treibern ggf. 1000
 #define SHAKER_MAX_MS 5000      // längster einzelner Rüttler
-#define LED_TYPE WS2811
+// LED-Timing (WS2811/WS2812, 800 kHz) steht in src/ledout.cpp
 // Farbreihenfolge ist pro Segment einstellbar, siehe colorfix.cpp
 
 // ---------------------------------------------------------------------------
 // Verhalten
 // ---------------------------------------------------------------------------
+// Helligkeit der Testfarben (Reg 0x09) und der Szene COLORTEST: niedrig, damit
+// alles Weiß bzw. Rot nicht zu viel Strom zieht
+#define TEST_LEVEL 64
 #define DEFAULT_BRIGHTNESS 255
 #define FRAME_MS 16               // ca. 60 Bilder pro Sekunde
 #define SCENE_FADE_MS 400         // Überblendung zwischen zwei Szenen

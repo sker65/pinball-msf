@@ -40,7 +40,12 @@ table{border-collapse:collapse;margin-top:6px;font-size:.85em}td,th{padding:2px 
 <h2>Vorschalt-LED</h2>
 <label><input id="lead" type="checkbox" onchange="cmd(14,this.checked?1:0)"> Vorschalt-LED (Dioden-Trick) vor der Kette</label>
 <div class="note">An, wenn statt des Pegelwandlers eine zusätzliche WS2812 mit Diode in der Versorgung vor der Kette sitzt.
-Sie bleibt dunkel, alle anderen LEDs rücken um eins nach hinten. Wird gespeichert.</div>
+Sie blinkt rot im Sekundentakt (grün = RGB-LED), alle anderen LEDs rücken um eins nach hinten. Wird gespeichert.</div>
+<h2>Pintest Datenleitung</h2>
+<label><input id="pint" type="checkbox" onchange="cmd(16,this.checked?1:0)"> GPIO10 im Sekundentakt 3,3 V / 0 V</label>
+<span id="pintst" class="note"></span>
+<div class="note">Zum Messen mit dem Multimeter an GPIO10 bzw. DIN der ersten LED. Die LEDs werden solange nicht angesteuert.
+Ausschalten startet den C3 neu (nach 2 min automatisch).</div>
 <h2>Farbreihenfolge einrichten (wird gespeichert)</h2>
 <div class="note">Lichterkette und flache Strips haben unterschiedliche Farbreihenfolgen.
 1. &bdquo;Alles Rot&ldquo; drücken und pro Segment eintragen, welche Farbe du wirklich siehst.
@@ -105,6 +110,8 @@ async function poll(){
   document.getElementById('br').value=s.brightness;
   orders=s.orders;
   document.getElementById('lead').checked=!!s.lead;
+  document.getElementById('pint').checked=s.pintest>0;
+  document.getElementById('pintst').textContent=s.pintest?(s.pintest==2?'jetzt 3,3 V':'jetzt 0 V'):'';
   const sh=s.shaker,act=document.activeElement;
   if(act.id!='shs'){document.getElementById('shs').value=sh.strength;document.getElementById('shsv').textContent=sh.strength}
   if(act.id!='shk')document.getElementById('shk').value=sh.kickMs;
